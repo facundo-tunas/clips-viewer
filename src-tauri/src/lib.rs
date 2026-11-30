@@ -329,10 +329,8 @@ fn format_time_from_seconds(total_seconds: f64) -> String {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    #[cfg(target_os = "linux")]
-    std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
-
     tauri::Builder::default()
+        .runtime(tauri_runtime_cef::Cef::default())
         .manage(gsr::GsrState::default())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {

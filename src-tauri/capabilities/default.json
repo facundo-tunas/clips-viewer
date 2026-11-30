@@ -7,7 +7,6 @@
   ],
   "permissions": [
     "core:default",
-    "shell:allow-open",
     "fs:allow-read",
     "fs:allow-read-file",
     "fs:allow-read-dir",
@@ -15,9 +14,7 @@
     "fs:allow-app-meta",
     "fs:allow-app-write",
     "fs:allow-write-file",
-    "fs:allow-read-text-file",
     "fs:allow-create",
-    "fs:allow-write-text-file",
     "fs:allow-write",
     "core:app:allow-default-window-icon",
     "core:window:allow-hide",
