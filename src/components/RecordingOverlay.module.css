@@ -1,0 +1,78 @@
+.overlay {
+  --status: var(--red);
+
+  position: fixed;
+  bottom: 1rem;
+  left: calc(var(--sidebar-width) + 1rem);
+  /* below dropdowns and modals */
+  z-index: 996;
+
+  display: flex;
+  align-items: center;
+  gap: var(--gap-small);
+
+  padding: var(--padding-slightly-bigger) var(--padding-big);
+
+  background-color: var(--page-bg);
+  color: var(--color, #fff);
+  border-left: 4px solid var(--status);
+  border-radius: var(--radius-small);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+
+  pointer-events: none;
+  user-select: none;
+
+  &.replay {
+    --status: var(--blue);
+  }
+}
+
+.dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+
+  background-color: var(--status);
+  border-radius: 50%;
+
+  /* stepped so it doesn't repaint every frame while a game is running */
+  animation: blink 2s step-end infinite;
+}
+
+.text {
+  line-height: 1.3;
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.game {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: var(--font-size-small);
+  color: var(--gray-color, #bbb);
+}
+
+.time {
+  margin-left: var(--gap-smallest);
+
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}

@@ -30,7 +30,15 @@ interface ConnectionState {
   error: string | null;
 }
 
+export interface ActiveRecording {
+  game: string;
+  // true when the full session is saved, false when only the replay buffer runs
+  record: boolean;
+  startedAt: number;
+}
+
 interface RecordingContextValue {
+  activeRecording: ActiveRecording | null;
   connection: ConnectionState;
   connect: (port: string, password: string) => Promise<boolean>;
   obsSettings: OBSSettings;
@@ -58,6 +66,8 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
     version: null,
     error: null,
   });
+  const [activeRecording, setActiveRecording] =
+    useState<ActiveRecording | null>(null);
   const [gsrSupported, setGsrSupported] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -106,6 +116,7 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
       console.log("OBS WebSocket disconnected:", data);
 
       clearGameDetectionInterval();
+      setActiveRecording(null);
       setConnection({
         status: "disconnected",
         version: null,
@@ -117,6 +128,7 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
       console.error("OBS WebSocket error:", error);
 
       clearGameDetectionInterval();
+      setActiveRecording(null);
       setConnection({
         status: "error",
         version: null,
@@ -124,10 +136,29 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
       });
     };
 
+    // keep in sync when outputs are stopped from inside OBS
+    const handleReplayBufferState = (data: { outputState: string }) => {
+      if (data.outputState === "OBS_WEBSOCKET_OUTPUT_STOPPED") {
+        setActiveRecording((current) => (current?.record ? current : null));
+      }
+    };
+
+    const handleRecordState = (data: { outputState: string }) => {
+      if (data.outputState === "OBS_WEBSOCKET_OUTPUT_STOPPED") {
+        setActiveRecording(
+          (current) => current && { ...current, record: false },
+        );
+      }
+    };
+
+    obs.on("ReplayBufferStateChanged", handleReplayBufferState);
+    obs.on("RecordStateChanged", handleRecordState);
     obs.on("ConnectionClosed", handleConnectionClosed);
     obs.on("ConnectionError", handleConnectionError);
 
     return () => {
+      obs.off("ReplayBufferStateChanged", handleReplayBufferState);
+      obs.off("RecordStateChanged", handleRecordState);
       obs.off("ConnectionClosed", handleConnectionClosed);
       obs.off("ConnectionError", handleConnectionError);
     };
@@ -296,8 +327,10 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
 
       if (settings.recordingMethod === "obs") {
         result = await stopOBSRecording(record);
+        if (result.success) setActiveRecording(null);
       } else if (settings.recordingMethod === "gpu-screen-recorder") {
         await invoke("gsr_stop_session");
+        setActiveRecording(null);
         result = { success: true };
       } else {
         return { success: false, message: "Unknown recording method" };
@@ -402,7 +435,14 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
           isRecordingInProgress.current = true;
 
           try {
-            await startRecording(currentGame, record ?? false);
+            const result = await startRecording(currentGame, record ?? false);
+            if (result.success) {
+              setActiveRecording({
+                game: currentGame,
+                record: record ?? false,
+                startedAt: Date.now(),
+              });
+            }
             console.log(`Started recording for ${currentGame}`);
           } catch (error) {
             console.error("Failed to start recording:", error);
@@ -437,6 +477,7 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
   }
 
   const value: RecordingContextValue = {
+    activeRecording,
     connection,
     connect,
     obsSettings,

@@ -20,6 +20,7 @@ import SplashScreen from "./SplashScreen";
 import { Clip } from "./types/clip";
 import PageCover from "./components/PageCover";
 import OverlayModal from "./components/OverlayModal";
+import RecordingOverlay from "./components/RecordingOverlay";
 
 function App() {
   const [view, setView] = useState("clips");
@@ -179,6 +180,7 @@ function App() {
         )}
       </AnimatePresence>
       {currentView()}
+      <RecordingOverlay />
 
       <AnimatePresence mode="wait">
         {isSettingsOpen && (
