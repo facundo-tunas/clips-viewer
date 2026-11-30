@@ -71,16 +71,27 @@ const Video = forwardRef<HTMLVideoElement, VideoProps>(
     }, [currentClip]);
 
     useEffect(() => {
+      let cancelled = false;
+      setIsVideoLoaded(false);
+
       getVideoUrl(currentClip.filePath).then((url) => {
+        if (cancelled) return;
         console.log("[Video] setting video URL:", url);
         setVideoUrl(url);
       });
+
+      return () => {
+        cancelled = true;
+      };
     }, [currentClip.filePath]);
 
     useEffect(() => {
       if (!videoUrl) return;
       const video = ref && "current" in ref ? ref.current : null;
       if (!video) return;
+
+      setCurrentTime(0);
+      setDuration(0);
       video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
     }, [videoUrl]);
 
@@ -307,8 +318,10 @@ const Video = forwardRef<HTMLVideoElement, VideoProps>(
           }}
         />
         <video
+          key={videoUrl}
           ref={ref}
           id="video"
+          src={videoUrl || undefined}
           muted={isMuted}
           autoPlay
           style={{
@@ -335,9 +348,7 @@ const Video = forwardRef<HTMLVideoElement, VideoProps>(
           className={styles.video}
           onClick={togglePlayPause}
           onDoubleClick={toggleFullscreen}
-        >
-          {videoUrl && <source src={videoUrl} />}
-        </video>
+        ></video>
         <div className={styles.controls}>
           <div className={styles.progressBarContainer} onClick={handleSeek}>
             <div

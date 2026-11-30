@@ -219,7 +219,7 @@ export const ClipsProvider = ({ children }: ClipsProviderProps) => {
     }
 
     return randomSelected;
-  }, [allClips, loadedClips.current]);
+  }, [allClips, currentClip, favorites]);
 
   const addClip = (newClip: Clip): AddClipResult => {
     setAllClips((prevClips) => [newClip, ...prevClips]);
