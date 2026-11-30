@@ -8,6 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "build:pacman": "tauri build --bundles pacman",
+    "package:pacman": "cd \"src-tauri/target/release/bundle/pacman\" && makepkg -f --noconfirm",
+    "install:pacman": "sudo pacman -U src-tauri/target/release/bundle/pacman/gaming-viewer-bin-*.pkg.tar.zst",
+    "update:pacman": "npm run build:pacman && npm run package:pacman && npm run install:pacman",
     "react-devtools": "react-devtools"
   },
   "dependencies": {
