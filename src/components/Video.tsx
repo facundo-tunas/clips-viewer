@@ -55,7 +55,6 @@ const Video = forwardRef<HTMLVideoElement, VideoProps>(
     const [playback, setPlayback] = useState<number | null>(null);
     const [videoUrl, setVideoUrl] = useState("");
     const divRef = useRef<HTMLDivElement>(null);
-    const animationFrameRef = useRef<number | null>(null);
 
     const [startMarker, setStartMarker] = useState<number | null>(null);
     const [endMarker, setEndMarker] = useState<number | null>(null);
@@ -146,25 +145,6 @@ const Video = forwardRef<HTMLVideoElement, VideoProps>(
     };
 
     useEffect(() => {
-      const updateProgressBar = () => {
-        if (ref && "current" in ref && ref.current && isPlaying) {
-          setCurrentTime(ref.current.currentTime);
-        }
-        animationFrameRef.current = requestAnimationFrame(updateProgressBar);
-      };
-
-      if (isPlaying) {
-        animationFrameRef.current = requestAnimationFrame(updateProgressBar);
-      }
-
-      return () => {
-        if (animationFrameRef.current) {
-          cancelAnimationFrame(animationFrameRef.current);
-        }
-      };
-    }, [isPlaying]);
-
-    useEffect(() => {
       const handleFullscreenChange = () => {
         const isCurrentlyFullscreen = !!document.fullscreenElement;
         setIsFullscreen(isCurrentlyFullscreen);
@@ -218,17 +198,16 @@ const Video = forwardRef<HTMLVideoElement, VideoProps>(
     };
 
     const handleTimeUpdate = () => {
-      if (ref && "current" in ref && ref.current) {
-        setDuration(ref.current.duration);
+      if (!(ref && "current" in ref && ref.current)) return;
+
+      const video = ref.current;
+      setCurrentTime(video.currentTime);
+
+      if (video.duration && video.duration !== duration) {
+        setDuration(video.duration);
       }
 
-      if (
-        ref &&
-        "current" in ref &&
-        ref.current &&
-        ref.current.currentTime === duration
-      ) {
-        console.log("Xd");
+      if (video.ended) {
         setIsPlaying(false);
       }
     };

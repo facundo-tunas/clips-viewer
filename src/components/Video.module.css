@@ -10,7 +10,11 @@
   overflow: hidden;
 
   z-index: 101;
-  margin-top: var(--title-bar-height);
+  border-radius: inherit;
+
+  &:fullscreen {
+    border-radius: 0;
+  }
 }
 
 .videoPlaceholder,
@@ -225,10 +229,4 @@
       var(--accent-washed) calc(var(--volume) * 100%),
       var(--accent-white) calc(var(--volume) * 100%),
       var(--accent-white) 100%);
-}
-
-@media screen and (max-width: 1300px) {
-  .videoContainer {
-    margin-top: 0;
-  }
 }

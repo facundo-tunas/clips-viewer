@@ -6,7 +6,6 @@ import {
   useContext,
   useCallback,
   ReactNode,
-  useRef,
 } from "react";
 import { getAllClips } from "../helpers/readFilesFromDirectory";
 import {
@@ -62,8 +61,6 @@ interface ClipsContextType {
   markAllAsFavourite: () => Promise<void>;
   updateFavoritePath: (oldPath: string, newPath: string) => void;
   isFavorite: (clipPath: string) => boolean;
-
-  randomClips: Clip[];
 }
 
 const ClipsContext = createContext<ClipsContextType | undefined>(undefined);
@@ -79,8 +76,6 @@ export const ClipsProvider = ({ children }: ClipsProviderProps) => {
   const [allClips, setAllClips] = useState<Clip[]>([]);
   const [currentClip, setCurrentClip] = useState<Clip | null>(null);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
-
-  const loadedClips = useRef(false);
 
   const [filter, setFilter] = useState<{
     game: string;
@@ -114,7 +109,6 @@ export const ClipsProvider = ({ children }: ClipsProviderProps) => {
         }));
 
         setAllClips(clipsWithFavorites);
-        loadedClips.current = true;
 
         const now = Math.floor(Date.now() / 1000);
         localStorage.setItem("lastCheckedTimestamp", now.toString());
@@ -196,30 +190,6 @@ export const ClipsProvider = ({ children }: ClipsProviderProps) => {
       ),
     );
   }, [allClips, filter.showFavourites, filter.dateFilter]);
-
-  // Random clips for recommendations
-  const randomClips = useMemo(() => {
-    if (!allClips.length || !currentClip || !loadedClips.current) return [];
-
-    const availableClips = allClips.filter(
-      (clip) =>
-        clip.filePath !== currentClip?.filePath && favorites.has(clip.filePath),
-    );
-
-    if (availableClips.length === 0) return [];
-
-    const randomSelected = [];
-    const maxClips = Math.min(6, availableClips.length);
-    const clipsCopy = [...availableClips];
-
-    for (let i = 0; i < maxClips; i++) {
-      const randomIndex = Math.floor(Math.random() * clipsCopy.length);
-      randomSelected.push(clipsCopy[randomIndex]);
-      clipsCopy.splice(randomIndex, 1);
-    }
-
-    return randomSelected;
-  }, [allClips, currentClip, favorites]);
 
   const addClip = (newClip: Clip): AddClipResult => {
     setAllClips((prevClips) => [newClip, ...prevClips]);
@@ -432,7 +402,6 @@ export const ClipsProvider = ({ children }: ClipsProviderProps) => {
     markAllAsFavourite,
     updateFavoritePath,
     isFavorite,
-    randomClips,
   };
 
   return (

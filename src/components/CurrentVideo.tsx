@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import RenameInput from "./RenameInput";
 import VideoComponent from "./Video";
-import RandomVideos from "./RandomVideos";
 import styles from "./CurrentVideo.module.css";
 import { invoke } from "@tauri-apps/api/core";
 import StarButton from "./icons/StarButton";
@@ -92,69 +91,92 @@ const CurrentVideo: React.FC = React.memo(() => {
 
   return (
     <main className={styles.container}>
-      <VideoComponent currentClip={currentClip} ref={videoRef} />
-      <div className={styles.info}>
-        <div className={styles.infoContainer}>
-          <div className={`${styles.clipTitleContainer} ${styles.infoItem}`}>
-            {renaming ? (
-              <RenameInput clip={currentClip} onRename={renameClipFile} />
-            ) : (
-              <h2 className={styles.title}>{currentClip.name}</h2>
-            )}
-            <div>
-              <div
+      <div className={styles.stage}>
+        <div className={styles.column}>
+          <div className={styles.player}>
+            <VideoComponent currentClip={currentClip} ref={videoRef} />
+          </div>
+          <section className={styles.info}>
+            <img
+              className={styles.cover}
+              src={coverCache.get(currentClip.game)}
+              alt={`${currentClip.game} Cover`}
+              onError={handleImageError}
+            />
+            <div className={styles.details}>
+              {renaming ? (
+                <RenameInput clip={currentClip} onRename={renameClipFile} />
+              ) : (
+                <h2 className={styles.title} title={currentClip.name}>
+                  {currentClip.name}
+                </h2>
+              )}
+              <div className={styles.meta}>
+                <span className={`${styles.chip} ${styles.gameChip}`}>
+                  <MemoizedTv />
+                  <span>{currentClip.game}</span>
+                </span>
+                <span className={styles.chip}>
+                  <MemoizedCalendar />
+                  <span>{currentClip.formattedDate}</span>
+                </span>
+              </div>
+              <button
+                type="button"
+                className={styles.path}
+                title="Show in file explorer"
+                onClick={() => handlePathClick(currentClip.filePath)}
+              >
+                <MemoizedFolder />
+                <span>{currentClip.filePath}</span>
+              </button>
+            </div>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.action}
+                title="Rename"
+                aria-label="Rename clip"
+                aria-pressed={renaming}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleEditClick();
                 }}
               >
-                <MemoizedEdit3Icon className={styles.titleButton} />
-              </div>
-              <div
+                <MemoizedEdit3Icon size={18} />
+              </button>
+              <button
+                type="button"
+                className={styles.action}
+                title="Favourite"
+                aria-label="Favourite clip"
+                aria-pressed={isFavorite(currentClip.filePath)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleFavouriteClick(currentClip.filePath);
                 }}
               >
-                <StarButton active={isFavorite(currentClip.filePath)} />
-              </div>
-              <div
+                <StarButton
+                  size={18}
+                  active={isFavorite(currentClip.filePath)}
+                />
+              </button>
+              <button
+                type="button"
+                className={`${styles.action} ${styles.danger}`}
+                title="Delete"
+                aria-label="Delete clip"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleDeleteClick();
                 }}
               >
-                <MemoizedTrash2 className={styles.titleButton} />
-              </div>
+                <MemoizedTrash2 size={18} />
+              </button>
             </div>
-          </div>
-          <div className={styles.infoItem}>
-            <MemoizedTv />
-            <p className={styles.game}>{currentClip.game}</p>
-          </div>
-          <div className={styles.infoItem}>
-            <MemoizedCalendar />
-            <p className={styles.date}>{currentClip.formattedDate}</p>
-          </div>
-          <div className={`${styles.infoItem} ${styles.filePath}`}>
-            <MemoizedFolder />
-            <p
-              className={styles.path}
-              onClick={() => handlePathClick(currentClip.filePath)}
-            >
-              {currentClip.filePath}
-            </p>
-          </div>
-        </div>
-        <div className={styles.imageDiv}>
-          <img
-            src={coverCache.get(currentClip.game)}
-            alt={`${currentClip.game} Cover`}
-            onError={(e) => handleImageError(e)}
-          />
+          </section>
         </div>
       </div>
-      <RandomVideos />
       <ConfirmDialog
         isOpen={showDeleteConfirm}
         title="Delete clip?"

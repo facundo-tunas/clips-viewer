@@ -52,6 +52,7 @@ body.hide-scroll {
 body.no-radius {
   --radius-big: 0px;
   --radius-small: 0px;
+  --radius-action: 0px;
 }
 
 * {
@@ -93,6 +94,7 @@ body.no-radius {
 
   --button-padding: 10px;
   --radius-big: 8px;
+  --radius-action: 50%;
   --radius-small: 4px;
 
   --padding-bigger: 1.5rem;

@@ -27,6 +27,9 @@ const RenameInput = memo<RenameInputProps>(({ clip, onRename }) => {
         onChange={(e) => {
           setTitle(e.target.value);
         }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") handleSave();
+        }}
       />
       <MemoizedSave className={styles.titleButton} onClick={handleSave} />
     </div>
