@@ -6,6 +6,11 @@ body {
   scroll-behavior: smooth;
 }
 
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-washed);
+}
+
 ::view-transition-group(root) {
   animation-duration: 1.5s;
 }
