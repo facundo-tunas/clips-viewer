@@ -145,6 +145,18 @@ const Settings = forwardRef<HTMLDivElement, SettingsProps>(
       );
     };
 
+    const handleToggleMixAudio = () => {
+      setSettings((prevSettings) => ({
+        ...prevSettings,
+        mixAudioTracks: !prevSettings.mixAudioTracks,
+      }));
+      showPopup(
+        `Audio tracks in new clips will now be ${!settings.mixAudioTracks ? "mixed into one" : "kept separate"
+        }.`,
+        true,
+      );
+    };
+
     const handleToggleRadius = () => {
       setSettings((prevSettings) => ({
         ...prevSettings,
@@ -326,6 +338,16 @@ const Settings = forwardRef<HTMLDivElement, SettingsProps>(
                 <SettingButton
                   text={settings.recordingSoundEnabled ? "On" : "Off"}
                   func={handleToggleRecordingSound}
+                />
+              </div>
+            </div>
+
+            <div className={styles.settingIndividual}>
+              <div className={styles.subSectionTitle}>
+                <strong>Mix Audio Tracks in Clips</strong>
+                <SettingButton
+                  text={settings.mixAudioTracks ? "On" : "Off"}
+                  func={handleToggleMixAudio}
                 />
               </div>
             </div>

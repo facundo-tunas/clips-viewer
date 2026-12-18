@@ -2,6 +2,7 @@ type GameConfig = {
   processes: string[];
   record: boolean;
   windowTitles?: string[];
+  replaySeconds?: number;
 };
 
 export type GamesConfig = {
@@ -47,6 +48,7 @@ export type Settings = {
   accentVariable: string;
   recordingSoundEnabled: boolean;
   recordingMethod: RecordingMethod;
+  mixAudioTracks: boolean;
 };
 
 export type SemanticColor = {

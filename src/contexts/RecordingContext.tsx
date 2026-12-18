@@ -274,6 +274,10 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
     record: boolean,
   ): Promise<{ success: boolean; message?: string }> => {
     try {
+      const replaySeconds =
+        settings.gamesConfig[currentGame]?.replaySeconds ??
+        settings.gsr.replaySeconds;
+
       if (settings.recordingMethod === "obs") {
         if (settings.gamesDir) {
           await setOutputPathForGame(currentGame, settings.gamesDir);
@@ -283,6 +287,7 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
           record,
           settings.recordingSoundEnabled,
           playSound,
+          replaySeconds,
         );
       }
 
@@ -302,7 +307,7 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
             fps: settings.gsr.fps,
             codec: settings.gsr.codec,
             audioDevices: settings.gsr.audioDevices,
-            replaySeconds: settings.gsr.replaySeconds,
+            replaySeconds,
             record,
           },
         });

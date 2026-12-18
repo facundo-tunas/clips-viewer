@@ -13,6 +13,7 @@ export default async function createClipHandler(
   endTime: number,
   currentClip: Clip,
   newName: string,
+  mixAudioTracks: boolean,
 
   addClip: (clip: Clip) => () => void,
   showPersistentNotification: (
@@ -55,6 +56,7 @@ export default async function createClipHandler(
       startTime: startFormatted,
       endTime: endFormatted,
       outputFile: outputFilePath,
+      mixAudioTracks,
     }).catch((err: Error) => {
       console.error(`Clipping failed:`, err);
       showPersistentNotification(popupId, {

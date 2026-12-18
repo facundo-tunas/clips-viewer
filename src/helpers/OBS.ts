@@ -74,9 +74,22 @@ export async function startOBSRecording(
   record: boolean,
   recordingSoundEnabled: boolean,
   playSound: () => void,
+  replaySeconds?: number,
 ): Promise<{ success: boolean; message?: string }> {
   try {
     await setSceneForGame(currentGame);
+
+    if (replaySeconds && replaySeconds >= 2) {
+      try {
+        await obs.call("SetProfileParameter", {
+          parameterCategory: "Output",
+          parameterName: "ReplayBufferTime",
+          parameterValue: String(replaySeconds),
+        });
+      } catch (error) {
+        console.error("Failed to set replay buffer time:", error);
+      }
+    }
 
     if (record) {
       await obs.call("StartRecord");

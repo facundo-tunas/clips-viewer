@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 
 import { invoke } from "@tauri-apps/api/core";
 import { useSettings } from "../contexts/SettingsContext";
@@ -40,6 +41,7 @@ const getAudioDeviceLabel = (device: AudioDevice) => {
 const GsrSettingsForm = React.memo(() => {
   const { settings, setSettings } = useSettings();
   const [status, setStatus] = useState<GsrStatus | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   const updateGsr = useCallback(
     (update: Partial<GSRSettings>) => {
@@ -169,113 +171,130 @@ const GsrSettingsForm = React.memo(() => {
     <div className={styles.settingIndividual}>
       <div className={styles.subSectionTitle}>
         <strong>GPU Screen Recorder</strong>
-        <SettingButton text="Refresh" func={refreshStatus} />
+        <div style={{ display: "flex", gap: "8px" }}>
+          {isOpen && <SettingButton text="Refresh" func={refreshStatus} />}
+          <SettingButton
+            text={isOpen ? "Hide" : "Show"}
+            func={() => setIsOpen((prev) => !prev)}
+          />
+        </div>
       </div>
 
-      <div className={styles.currentSetting}>
-        {status?.available
-          ? `Available${status.version ? ` (${status.version})` : ""}`
-          : (status?.error ?? "Checking gpu-screen-recorder...")}
-      </div>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            style={{ overflow: "hidden" }}
+          >
+        <div className={styles.currentSetting}>
+          {status?.available
+            ? `Available${status.version ? ` (${status.version})` : ""}`
+            : (status?.error ?? "Checking gpu-screen-recorder...")}
+        </div>
 
-      <div className={styles.inputGroup}>
-        <label htmlFor="gsrCaptureTarget">Capture Target</label>
-        <select
-          id="gsrCaptureTarget"
-          value={settings.gsr.captureTarget || "portal"}
-          onChange={(event) => updateGsr({ captureTarget: event.target.value })}
-        >
-          {captureOptions.map((option) => (
-            <option key={option} value={option}>
-              {getCaptureLabel(option)}
-            </option>
-          ))}
-        </select>
-      </div>
+        <div className={styles.inputGroup}>
+          <label htmlFor="gsrCaptureTarget">Capture Target</label>
+          <select
+            id="gsrCaptureTarget"
+            value={settings.gsr.captureTarget || "portal"}
+            onChange={(event) => updateGsr({ captureTarget: event.target.value })}
+          >
+            {captureOptions.map((option) => (
+              <option key={option} value={option}>
+                {getCaptureLabel(option)}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <div className={styles.inputGroup}>
-        <label htmlFor="gsrFps">FPS</label>
-        <input
-          autoComplete="off"
-          id="gsrFps"
-          type="number"
-          min={1}
-          max={360}
-          value={settings.gsr.fps}
-          onChange={(event) =>
-            updateGsr({ fps: Number(event.target.value) || 60 })
-          }
-        />
-      </div>
+        <div className={styles.inputGroup}>
+          <label htmlFor="gsrFps">FPS</label>
+          <input
+            autoComplete="off"
+            id="gsrFps"
+            type="number"
+            min={1}
+            max={360}
+            value={settings.gsr.fps}
+            onChange={(event) =>
+              updateGsr({ fps: Number(event.target.value) || 60 })
+            }
+          />
+        </div>
 
-      <div className={styles.inputGroup}>
-        <label htmlFor="gsrCodec">Video Codec</label>
-        <input
-          autoComplete="off"
-          id="gsrCodec"
-          list="gsr-codecs"
-          value={settings.gsr.codec}
-          onChange={(event) => updateGsr({ codec: event.target.value })}
-          placeholder="auto"
-        />
-        <datalist id="gsr-codecs">
-          <option value="auto" />
-          <option value="h264" />
-          <option value="h265" />
-          <option value="av1" />
-        </datalist>
-      </div>
+        <div className={styles.inputGroup}>
+          <label htmlFor="gsrCodec">Video Codec</label>
+          <input
+            autoComplete="off"
+            id="gsrCodec"
+            list="gsr-codecs"
+            value={settings.gsr.codec}
+            onChange={(event) => updateGsr({ codec: event.target.value })}
+            placeholder="auto"
+          />
+          <datalist id="gsr-codecs">
+            <option value="auto" />
+            <option value="h264" />
+            <option value="h265" />
+            <option value="av1" />
+          </datalist>
+        </div>
 
-      <div className={styles.audioSection}>
-        {audioDevices.length > 0 ? (
-          <>
-            {renderAudioGroup("Output devices", groupedDevices.output)}
-            {renderAudioGroup("Input devices", groupedDevices.input)}
-            {renderAudioGroup("Other devices", groupedDevices.other)}
+        <div className={styles.audioSection}>
+          {audioDevices.length > 0 ? (
+            <>
+              {renderAudioGroup("Output devices", groupedDevices.output)}
+              {renderAudioGroup("Input devices", groupedDevices.input)}
+              {renderAudioGroup("Other devices", groupedDevices.other)}
 
-            <div className={styles.audioSelectionSummary}>
-              <strong>
-                {selectedAudioDevices.length}{" "}
-                {selectedAudioDevices.length === 1 ? "source" : "sources"}{" "}
-                selected
-              </strong>
-              <span>
-                {selectedAudioDevices
-                  .map((name) => {
-                    const device = audioDevices.find(
-                      (item) => item.name === name,
-                    );
-                    return device ? getAudioDeviceLabel(device) : name;
-                  })
-                  .join(", ")}
-              </span>
-            </div>
-          </>
-        ) : (
-          <p className={styles.audioEmptyState}>
-            {status?.available
-              ? "No audio devices were found."
-              : "Audio devices will appear here when GPU Screen Recorder is available."}
-          </p>
+              <div className={styles.audioSelectionSummary}>
+                <strong>
+                  {selectedAudioDevices.length}{" "}
+                  {selectedAudioDevices.length === 1 ? "source" : "sources"}{" "}
+                  selected
+                </strong>
+                <span>
+                  {selectedAudioDevices
+                    .map((name) => {
+                      const device = audioDevices.find(
+                        (item) => item.name === name,
+                      );
+                      return device ? getAudioDeviceLabel(device) : name;
+                    })
+                    .join(", ")}
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className={styles.audioEmptyState}>
+              {status?.available
+                ? "No audio devices were found."
+                : "Audio devices will appear here when GPU Screen Recorder is available."}
+            </p>
+          )}
+        </div>
+
+        <div className={styles.inputGroup}>
+          <label htmlFor="gsrReplaySeconds">Replay Buffer (seconds)</label>
+          <input
+            autoComplete="off"
+            id="gsrReplaySeconds"
+            type="number"
+            min={2}
+            max={86400}
+            value={settings.gsr.replaySeconds}
+            onChange={(event) =>
+              updateGsr({
+                replaySeconds: Number(event.target.value) || 120,
+              })
+            }
+          />
+        </div>
+          </motion.div>
         )}
-      </div>
-
-      <div className={styles.inputGroup}>
-        <label htmlFor="gsrReplaySeconds">Replay Buffer (seconds)</label>
-        <input
-          autoComplete="off"
-          id="gsrReplaySeconds"
-          type="number"
-          min={2}
-          max={86400}
-          value={settings.gsr.replaySeconds}
-          onChange={(event) =>
-            updateGsr({
-              replaySeconds: Number(event.target.value) || 120,
-            })
-          }
-        />
-      </div>
+      </AnimatePresence>
     </div>
   );
 });

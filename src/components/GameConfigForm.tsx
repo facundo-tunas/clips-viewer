@@ -19,6 +19,7 @@ const GameConfigForm = React.memo<GameConfigFormProps>(
     const [processNames, setProcessNames] = useState<string>("");
     const [windowTitles, setWindowTitles] = useState<string>("");
     const [recordBool, setRecordBool] = useState<boolean>(false);
+    const [replaySeconds, setReplaySeconds] = useState<string>("");
     const [isFormVisible, setIsFormVisible] = useState<boolean>(false);
     const [editingGame, setEditingGame] = useState<string | null>(null);
 
@@ -49,6 +50,12 @@ const GameConfigForm = React.memo<GameConfigFormProps>(
           .map((title) => title.trim())
           .filter((title) => title.length > 0);
 
+        const parsedReplaySeconds = Number(replaySeconds);
+        const hasReplaySeconds =
+          replaySeconds.trim().length > 0 &&
+          Number.isFinite(parsedReplaySeconds) &&
+          parsedReplaySeconds >= 2;
+
         setSettings((prevSettings: Settings) => {
           const updatedGamesConfig = { ...prevSettings.gamesConfig };
 
@@ -56,6 +63,9 @@ const GameConfigForm = React.memo<GameConfigFormProps>(
             processes: processArray,
             record: recordBool,
             windowTitles: windowTitlesArray.length > 0 ? windowTitlesArray : [gameName],
+            ...(hasReplaySeconds
+              ? { replaySeconds: Math.round(parsedReplaySeconds) }
+              : {}),
           };
 
           return {
@@ -68,12 +78,13 @@ const GameConfigForm = React.memo<GameConfigFormProps>(
         setProcessNames("");
         setWindowTitles("");
         setRecordBool(false);
+        setReplaySeconds("");
         setIsFormVisible(false);
         setEditingGame(null);
       } else {
         alert("Both game name and process names are required!");
       }
-    }, [gameName, processNames, windowTitles, recordBool, setSettings]);
+    }, [gameName, processNames, windowTitles, recordBool, replaySeconds, setSettings]);
 
     const startEditGame = useCallback(
       (gameName: string) => {
@@ -84,6 +95,9 @@ const GameConfigForm = React.memo<GameConfigFormProps>(
         setProcessNames(gameConfig.processes.join(", "));
         setWindowTitles(gameConfig.windowTitles?.join(", ") || gameName);
         setRecordBool(gameConfig.record);
+        setReplaySeconds(
+          gameConfig.replaySeconds ? String(gameConfig.replaySeconds) : "",
+        );
         setIsFormVisible(true);
       },
       [settings.gamesConfig],
@@ -121,6 +135,7 @@ const GameConfigForm = React.memo<GameConfigFormProps>(
           setProcessNames("");
           setWindowTitles("");
           setRecordBool(false);
+          setReplaySeconds("");
         }, 500);
       }
     }, [isFormVisible]);
@@ -215,6 +230,20 @@ const GameConfigForm = React.memo<GameConfigFormProps>(
                 />
               </div>
 
+              <div className={styles.inputGroup}>
+                <label htmlFor="replaySeconds">Replay Buffer (seconds)</label>
+                <input
+                  autoComplete="off"
+                  id="replaySeconds"
+                  type="number"
+                  min={2}
+                  max={86400}
+                  value={replaySeconds}
+                  onChange={(e) => setReplaySeconds(e.target.value)}
+                  placeholder="Leave empty to use the global value"
+                />
+              </div>
+
               <SettingButton
                 func={handleSave}
                 text={editingGame ? "Update Game" : "Save Game"}
@@ -242,6 +271,9 @@ const GameConfigForm = React.memo<GameConfigFormProps>(
                 >
                   <strong>{gameName}</strong>
                   <p>{config.processes.join(", ")}</p>
+                  {config.replaySeconds ? (
+                    <p>{config.replaySeconds}s replay buffer</p>
+                  ) : null}
                   {index === removingIndex ? (
                     <>
                       <button onClick={() => removeGame(gameName)}>
