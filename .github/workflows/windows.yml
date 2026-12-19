@@ -26,7 +26,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Electron application
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build app and Rust backend
+        run: pnpm build
+
+      - name: Package Electron application
         run: pnpm exec electron-builder --win nsis
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false

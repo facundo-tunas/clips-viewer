@@ -5,12 +5,13 @@
 
 ## Development
 
-Gaming Viewer is an Electron app (React + Vite renderer, TypeScript main process in `electron/`).
+Gaming Viewer is an Electron app: a React + Vite renderer, a thin TypeScript main process in `electron/`, and a Rust backend in `backend/`. The backend is the original Tauri command code, run as a sidecar process that Electron talks to over JSON lines on stdin/stdout (protocol documented in `backend/src/rpc.rs`). Rust is required to build it.
 
 ```sh
 pnpm install
 pnpm dev            # Vite dev server + Electron
-pnpm build          # production bundle (dist/ and dist-electron/)
+pnpm build          # renderer + main process + Rust backend (release)
+pnpm build:backend  # Rust backend only
 pnpm start          # run the production bundle
 pnpm dist           # installers via electron-builder (output in release/)
 pnpm build:pacman   # Arch package; then `pnpm install:pacman`

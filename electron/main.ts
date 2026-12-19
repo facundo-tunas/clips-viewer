@@ -1,22 +1,10 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Tray, type IpcMainEvent } from "electron";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { backupFavouriteClips } from "./backup";
-import { getAllClips, getNewClipsSince } from "./clips";
 import { APP_NAME, appDataDir, errorMessage, isLinux, type CommandContext } from "./common";
-import { calculateTotalSize, deleteOlderClips } from "./delete";
-import { createClip } from "./ffmpeg";
-import {
-  gsrCheck,
-  gsrSaveReplay,
-  gsrShutdown,
-  gsrStartSession,
-  gsrStopSession,
-  gsrSupported,
-  saveReplayFromTray,
-} from "./gsr";
 import { APP_SCHEME, registerAppProtocol, registerAssetProtocol, registerSchemes } from "./protocol";
-import { getForegroundWindowTitle, getRunningProcesses, openFileExplorer } from "./system";
+import { forward, sidecar } from "./sidecar";
+import { openFileExplorer } from "./system";
 
 const DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
 const APP_URL = `${APP_SCHEME}://bundle/index.html`;
@@ -40,25 +28,23 @@ let quitting = false;
 type Handler = (args: any, ctx: CommandContext) => unknown;
 
 const commands: Record<string, Handler> = {
-  // clips
-  get_all_clips: getAllClips,
-  get_new_clips_since: getNewClipsSince,
-  create_clip: createClip,
-  calculate_total_size: calculateTotalSize,
-  delete_older_clips: deleteOlderClips,
-  backup_favourite_clips: backupFavouriteClips,
+  // Implemented by the Rust backend sidecar (backend/)
+  get_all_clips: forward("get_all_clips"),
+  get_new_clips_since: forward("get_new_clips_since"),
+  create_clip: forward("create_clip"),
+  calculate_total_size: forward("calculate_total_size"),
+  delete_older_clips: forward("delete_older_clips"),
+  backup_favourite_clips: forward("backup_favourite_clips"),
+  get_running_processes: forward("get_running_processes"),
+  get_foreground_window_title: forward("get_foreground_window_title"),
+  gsr_check: forward("gsr_check"),
+  gsr_supported: forward("gsr_supported"),
+  gsr_start_session: forward("gsr_start_session"),
+  gsr_stop_session: forward("gsr_stop_session"),
+  gsr_save_replay: forward("gsr_save_replay"),
 
-  // system
-  get_running_processes: getRunningProcesses,
-  get_foreground_window_title: getForegroundWindowTitle,
+  // Handled by Electron itself
   open_file_explorer: openFileExplorer,
-
-  // gpu-screen-recorder
-  gsr_check: gsrCheck,
-  gsr_supported: gsrSupported,
-  gsr_start_session: gsrStartSession,
-  gsr_stop_session: gsrStopSession,
-  gsr_save_replay: gsrSaveReplay,
 
   // app + filesystem
   app_paths: () => ({ appDataDir: appDataDir(), sep: path.sep }),
@@ -178,7 +164,13 @@ function createTray() {
       { label: "Hide", click: () => mainWindow?.hide() },
       { label: "Show", click: () => mainWindow?.show() },
       { label: "Reload", click: () => mainWindow?.webContents.reload() },
-      { label: "Save Replay", click: () => saveReplayFromTray() },
+      {
+        label: "Save Replay",
+        click: () =>
+          sidecar.call("gsr_save_replay").catch((e) => {
+            console.error(`Failed to save GPU Screen Recorder replay: ${errorMessage(e)}`);
+          }),
+      },
     ]),
   );
 }
@@ -203,5 +195,5 @@ app.on("before-quit", (event) => {
   if (quitting) return;
   event.preventDefault();
   quitting = true;
-  gsrShutdown().finally(() => app.exit(0));
+  sidecar.shutdown().finally(() => app.exit(0));
 });

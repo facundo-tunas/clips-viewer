@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:web": "vite",
-    "build": "vite build && node scripts/build-electron.mjs",
+    "build:backend": "cargo build --release --manifest-path backend/Cargo.toml",
+    "build": "vite build && node scripts/build-electron.mjs && pnpm build:backend",
     "start": "electron .",
     "typecheck": "tsc --noEmit -p electron",
     "typecheck:web": "tsc --noEmit",
@@ -81,13 +82,25 @@
       ],
       "category": "AudioVideo",
       "icon": "build/icon.png",
-      "maintainer": "facundo-tunas <facundo-tunas@users.noreply.github.com>"
+      "maintainer": "facundo-tunas <facundo-tunas@users.noreply.github.com>",
+      "extraResources": [
+        {
+          "from": "backend/target/release/gaming-viewer-backend",
+          "to": "backend/gaming-viewer-backend"
+        }
+      ]
     },
     "win": {
       "target": [
         "nsis"
       ],
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "extraResources": [
+        {
+          "from": "backend/target/release/gaming-viewer-backend.exe",
+          "to": "backend/gaming-viewer-backend.exe"
+        }
+      ]
     },
     "mac": {
       "icon": "build/icon.icns"
