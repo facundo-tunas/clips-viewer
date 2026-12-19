@@ -309,6 +309,7 @@ export const RecordingProvider = ({ children }: RecordingProviderProps) => {
             audioDevices: settings.gsr.audioDevices,
             replaySeconds,
             record,
+            mixAudioTracks: settings.mixAudioTracks,
           },
         });
 

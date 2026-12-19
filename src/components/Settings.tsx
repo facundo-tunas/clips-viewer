@@ -151,7 +151,7 @@ const Settings = forwardRef<HTMLDivElement, SettingsProps>(
         mixAudioTracks: !prevSettings.mixAudioTracks,
       }));
       showPopup(
-        `Audio tracks in new clips will now be ${!settings.mixAudioTracks ? "mixed into one" : "kept separate"
+        `Audio tracks in new recordings will now be ${!settings.mixAudioTracks ? "mixed into one" : "kept separate"
         }.`,
         true,
       );
@@ -344,7 +344,7 @@ const Settings = forwardRef<HTMLDivElement, SettingsProps>(
 
             <div className={styles.settingIndividual}>
               <div className={styles.subSectionTitle}>
-                <strong>Mix Audio Tracks in Clips</strong>
+                <strong>Mix Audio Tracks</strong>
                 <SettingButton
                   text={settings.mixAudioTracks ? "On" : "Off"}
                   func={handleToggleMixAudio}

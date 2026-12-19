@@ -4,7 +4,6 @@ import styles from "./EditingControls.module.css";
 import createClipHandler from "../helpers/createClip";
 import { usePopup } from "../contexts/PopupContext";
 import { useClips } from "../contexts/ClipsContext";
-import { useSettings } from "../contexts/SettingsContext";
 import { Plus, FlagTriangleRight, FlagTriangleLeft } from "lucide-react";
 import CreateClipPopup from "./CreateClipPopup.tsx";
 
@@ -24,7 +23,6 @@ type EditingControlsProps = {
 const EditingControls = React.memo<EditingControlsProps>(
   ({ videoRef, onMarkersUpdate }) => {
     const { currentClip, addClip } = useClips();
-    const { settings } = useSettings();
     const {
       showPopup,
       showPersistentNotification,
@@ -66,7 +64,6 @@ const EditingControls = React.memo<EditingControlsProps>(
         endTime,
         currentClip,
         name,
-        settings.mixAudioTracks,
         addClip,
         showPersistentNotification,
         removePersistentNotification,

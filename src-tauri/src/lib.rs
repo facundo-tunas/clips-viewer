@@ -202,7 +202,6 @@ async fn create_clip(
     start_time: String,
     end_time: String,
     output_file: String,
-    mix_audio_tracks: bool,
     window: Window,
 ) -> Result<String, String> {
     println!("Starting create_clip function"); // Log function start
@@ -221,13 +220,7 @@ async fn create_clip(
     let total_duration = end_seconds - start_seconds;
 
     println!("Starting FFmpeg process"); // Log process creation
-    let args = build_clip_args(
-        &input_file,
-        &start_time,
-        &end_time,
-        &output_file,
-        mix_audio_tracks,
-    );
+    let args = build_clip_args(&input_file, &start_time, &end_time, &output_file);
     let mut child = cmd_no_window("ffmpeg")
         .args(&args)
         .stdout(Stdio::piped())
@@ -299,86 +292,28 @@ async fn create_clip(
         Err("FFmpeg failed to process the clip".to_string())
     }
 }
-fn count_audio_streams(path: &str) -> Result<usize, String> {
-    let output = cmd_no_window("ffprobe")
-        .args([
-            "-v",
-            "error",
-            "-select_streams",
-            "a",
-            "-show_entries",
-            "stream=index",
-            "-of",
-            "csv=p=0",
-            path,
-        ])
-        .output()
-        .map_err(|e| e.to_string())?;
-
-    if !output.status.success() {
-        return Err(String::from_utf8_lossy(&output.stderr).to_string());
-    }
-
-    Ok(String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .count())
-}
-
 fn build_clip_args(
     input_file: &str,
     start_time: &str,
     end_time: &str,
     output_file: &str,
-    mix_audio_tracks: bool,
 ) -> Vec<String> {
-    let mut args: Vec<String> = vec![
+    vec![
         "-ss".to_string(),
         start_time.to_string(),
         "-to".to_string(),
         end_time.to_string(),
         "-i".to_string(),
         input_file.to_string(),
-    ];
-
-    if mix_audio_tracks {
-        if let Ok(audio_count) = count_audio_streams(input_file) {
-            if audio_count >= 2 {
-                let inputs: String = (0..audio_count)
-                    .map(|i| format!("[0:a:{i}]"))
-                    .collect::<Vec<_>>()
-                    .concat();
-
-                args.push("-filter_complex".to_string());
-                args.push(format!("{inputs}amix=inputs={audio_count}[aout]"));
-                args.push("-map".to_string());
-                args.push("0:v".to_string());
-                args.push("-map".to_string());
-                args.push("[aout]".to_string());
-                args.push("-c:v".to_string());
-                args.push("copy".to_string());
-                args.push("-c:a".to_string());
-                args.push("aac".to_string());
-                args.push("-movflags".to_string());
-                args.push("+faststart".to_string());
-                args.push("-progress".to_string());
-                args.push("pipe:2".to_string());
-                args.push("-nostats".to_string());
-                args.push(output_file.to_string());
-                return args;
-            }
-        }
-    }
-
-    args.push("-c".to_string());
-    args.push("copy".to_string());
-    args.push("-movflags".to_string());
-    args.push("+faststart".to_string());
-    args.push("-progress".to_string());
-    args.push("pipe:2".to_string());
-    args.push("-nostats".to_string());
-    args.push(output_file.to_string());
-    args
+        "-c".to_string(),
+        "copy".to_string(),
+        "-movflags".to_string(),
+        "+faststart".to_string(),
+        "-progress".to_string(),
+        "pipe:2".to_string(),
+        "-nostats".to_string(),
+        output_file.to_string(),
+    ]
 }
 
 fn parse_time_to_seconds(time_str: &str) -> Result<f64, String> {

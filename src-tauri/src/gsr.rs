@@ -54,6 +54,12 @@ pub struct GsrOptions {
     replay_seconds: u32,
     #[serde(default)]
     record: bool,
+    #[serde(default = "default_mix_audio_tracks")]
+    mix_audio_tracks: bool,
+}
+
+fn default_mix_audio_tracks() -> bool {
+    true
 }
 
 fn default_capture_target() -> String {
@@ -406,16 +412,26 @@ fn build_args(
         args.push(options.codec.clone());
     }
 
-    let audio_devices = if options.audio_devices.is_empty() {
+    let audio_devices: Vec<String> = if options.audio_devices.is_empty() {
         vec!["default_output".to_string()]
     } else {
-        options.audio_devices.clone()
+        options
+            .audio_devices
+            .iter()
+            .map(|device| device.trim().to_string())
+            .filter(|device| !device.is_empty())
+            .collect()
     };
 
-    for audio_device in audio_devices {
-        if !audio_device.trim().is_empty() {
+    if !audio_devices.is_empty() {
+        if options.mix_audio_tracks {
             args.push("-a".to_string());
-            args.push(audio_device.trim().to_string());
+            args.push(audio_devices.join("|"));
+        } else {
+            for audio_device in audio_devices {
+                args.push("-a".to_string());
+                args.push(audio_device);
+            }
         }
     }
 
