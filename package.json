@@ -80,7 +80,8 @@
         "pacman"
       ],
       "category": "AudioVideo",
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "maintainer": "facundo-tunas <facundo-tunas@users.noreply.github.com>"
     },
     "win": {
       "target": [
