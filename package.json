@@ -18,22 +18,22 @@
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-fs": "^2.8.0",
     "@tauri-apps/plugin-shell": "^2.6.0",
-    "lucide-react": "^0.468.0",
-    "motion": "^12.34.3",
-    "obs-websocket-js": "^5.0.6",
-    "react": "^19.2.3",
-    "react-day-picker": "^9.13.2",
-    "react-dom": "^19.2.3"
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "obs-websocket-js": "^5.0.8",
+    "react": "^19.3.1",
+    "react-day-picker": "^10.0.3",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/cli": "^2.13.1",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^4.2.1",
-    "react-scan": "^0.2.13",
-    "typescript": "^5.8.3",
-    "vite": "^5.3.1"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react-scan": "^0.5.7",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
   },
   "packageManager": "pnpm@9.14.2+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387",
   "allowScripts": {
