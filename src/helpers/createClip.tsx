@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "../lib/native";
 import { formatTime } from "./formatTime";
 import { Clip } from "../types/clip";
 import { PersistentNotificationInfo } from "../types/popups";

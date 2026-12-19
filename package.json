@@ -1,44 +1,95 @@
 {
-  "name": "tauri-app",
+  "name": "gaming-viewer",
+  "productName": "Gaming Viewer",
+  "description": "An app to view clips.",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.1",
   "type": "module",
+  "main": "dist-electron/main.cjs",
+  "author": "facundo-tunas",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite",
+    "build": "vite build && node scripts/build-electron.mjs",
+    "start": "electron .",
+    "typecheck": "tsc --noEmit -p electron",
+    "typecheck:web": "tsc --noEmit",
     "preview": "vite preview",
-    "tauri": "tauri",
-    "build:pacman": "tauri build --bundles pacman",
-    "package:pacman": "cd \"src-tauri/target/release/bundle/pacman\" && makepkg -f --noconfirm",
-    "install:pacman": "sudo pacman -U src-tauri/target/release/bundle/pacman/gaming-viewer-bin-*.pkg.tar.zst",
-    "update:pacman": "npm run build:pacman && npm run package:pacman && npm run install:pacman",
+    "dist": "pnpm build && electron-builder",
+    "build:pacman": "pnpm build && electron-builder --linux pacman",
+    "install:pacman": "sudo pacman -U release/gaming-viewer-*.pacman",
+    "update:pacman": "pnpm build:pacman && pnpm install:pacman",
     "react-devtools": "react-devtools"
   },
-  "dependencies": {
-    "@tauri-apps/plugin-dialog": "^2.9.0",
-    "@tauri-apps/plugin-fs": "^2.8.0",
-    "@tauri-apps/plugin-shell": "^2.6.0",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.2.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.0",
     "lucide-react": "^0.468.0",
     "motion": "^12.34.3",
     "obs-websocket-js": "^5.0.6",
     "react": "^19.2.3",
     "react-day-picker": "^9.13.2",
-    "react-dom": "^19.2.3"
-  },
-  "devDependencies": {
-    "@tauri-apps/api": "^2.13.0",
-    "@tauri-apps/cli": "^2.13.1",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^4.2.1",
+    "react-dom": "^19.2.3",
     "react-scan": "^0.2.13",
     "typescript": "^5.8.3",
     "vite": "^5.3.1"
   },
   "packageManager": "pnpm@9.14.2+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
+  },
   "allowScripts": {
+    "electron@45.8.2": true,
     "esbuild@0.21.5": true,
     "esbuild@0.24.2": true,
     "esbuild@0.25.0": true
+  },
+  "build": {
+    "appId": "com.facundo.gamingviewer",
+    "productName": "Gaming Viewer",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "build/tray.png",
+        "to": "tray.png"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "pacman"
+      ],
+      "category": "AudioVideo",
+      "icon": "build/icon.png"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "mac": {
+      "icon": "build/icon.icns"
+    }
   }
 }

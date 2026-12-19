@@ -1,23 +1,8 @@
-import { documentDir, join } from "@tauri-apps/api/path";
-import { getName } from "@tauri-apps/api/app";
-import { writeTextFile, rename, remove } from "@tauri-apps/plugin-fs";
-
-let tauriFolderPath: string;
-
-async function initializePaths() {
-  try {
-    const docsDir = await documentDir();
-    const appName = await getName();
-    tauriFolderPath = await join(docsDir, appName);
-  } catch (error) {
-    console.error("Error initializing paths:", error);
-  }
-}
+import { appDataDir, joinPath, remove, rename, writeTextFile } from "../lib/native";
 
 export async function saveFavourites(favourites: Set<string>) {
   try {
-    if (!tauriFolderPath) await initializePaths();
-    const favouritesFilePath = await join(tauriFolderPath, "favourites.json");
+    const favouritesFilePath = joinPath(await appDataDir(), "favourites.json");
     await writeTextFile(favouritesFilePath, JSON.stringify([...favourites]));
   } catch (error) {
     console.error("Error saving favourites:", error);

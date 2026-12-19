@@ -5,11 +5,9 @@ import {
   useContext,
   ReactNode,
 } from "react";
-import { documentDir, join } from "@tauri-apps/api/path";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { appDataDir, convertFileSrc, joinPath } from "../lib/native";
 import { useSettings } from "./SettingsContext";
 import { useClips } from "./ClipsContext";
-import { getName } from "@tauri-apps/api/app";
 
 interface MediaContextType {
   coverCache: Map<string, string>;
@@ -34,28 +32,17 @@ export const MediaProvider = ({ children }: MediaProviderProps) => {
       const newCache = new Map();
       const uniqueGames = new Set(allClips.map((clip) => clip.game));
 
-      const appName = await getName();
-      const docsDir = await documentDir();
+      const appDir = await appDataDir();
       for (const game of uniqueGames) {
         try {
-          const coverPath = await join(
-            docsDir,
-            appName,
-            "game_covers",
-            `${game}.jpg`,
-          );
+          const coverPath = joinPath(appDir, "game_covers", `${game}.jpg`);
           newCache.set(game, convertFileSrc(coverPath));
         } catch (error) {
           console.error(`Error caching cover for ${game}:`, error);
         }
       }
 
-      const defaultPath = await join(
-        docsDir,
-        appName,
-        "game_covers",
-        `default.jpg`,
-      );
+      const defaultPath = joinPath(appDir, "game_covers", "default.jpg");
 
       newCache.set("default", convertFileSrc(defaultPath));
 

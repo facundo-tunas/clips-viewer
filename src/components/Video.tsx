@@ -7,9 +7,8 @@ import React, {
   ForwardedRef,
   useCallback,
 } from "react";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { convertFileSrc } from "../lib/native";
 import { getVideoUrl } from "../helpers/videoServer";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   Play,
   Pause,

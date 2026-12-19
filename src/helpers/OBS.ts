@@ -2,8 +2,7 @@ import OBSWebSocket, {
   OBSRequestTypes,
   OBSResponseTypes,
 } from "obs-websocket-js";
-import { mkdir } from "@tauri-apps/plugin-fs";
-import { join } from "@tauri-apps/api/path";
+import { joinPath, mkdir } from "../lib/native";
 
 export const obs = new OBSWebSocket();
 
@@ -25,8 +24,8 @@ export async function setOutputPathForGame(
   GAMES_DIR: string,
 ): Promise<boolean> {
   try {
-    const gameDir = await join(GAMES_DIR, gameName);
-    await mkdir(gameDir, { recursive: true });
+    const gameDir = joinPath(GAMES_DIR, gameName);
+    await mkdir(gameDir);
 
     await obs.call("SetRecordDirectory", {
       recordDirectory: gameDir,

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "../lib/native";
 import { useSettings } from "../contexts/SettingsContext";
 import { GSRSettings, GsrStatus } from "../types/settings";
 import SettingButton from "./SettingButton";

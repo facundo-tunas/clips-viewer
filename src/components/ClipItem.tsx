@@ -7,7 +7,7 @@ import FavouriteButton from "./icons/StarButton";
 
 import { useClips } from "../contexts/ClipsContext";
 import { Clip } from "../types/clip";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { convertFileSrc } from "../lib/native";
 import { formatTime } from "../helpers/formatTime";
 
 type ClipItemProps = {

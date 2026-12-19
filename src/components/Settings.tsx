@@ -2,7 +2,6 @@ import React, { forwardRef, useCallback, useEffect, useRef, useState } from "rea
 import { motion } from "motion/react";
 
 import styles from "./Settings.module.css";
-import { open } from "@tauri-apps/plugin-dialog";
 import { Aperture, Folder, LucideSettings2 } from "lucide-react";
 import SettingButton from "./SettingButton";
 
@@ -10,7 +9,7 @@ import ObsConnectionForm from "./ObsConnectionForm";
 import GsrSettingsForm from "./GsrSettingsForm";
 import GameConfigForm from "./GameConfigForm";
 
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, selectDirectory } from "../lib/native";
 import { usePopup } from "../contexts/PopupContext";
 import { useRecording } from "../contexts/RecordingContext";
 import { useSettings } from "../contexts/SettingsContext";
@@ -96,10 +95,7 @@ const Settings = forwardRef<HTMLDivElement, SettingsProps>(
     }, [settings.clipsDeleteThreshold]);
 
     const handleSelectDirectory = async () => {
-      const selectedDir = await open({
-        directory: true,
-        multiple: false,
-      });
+      const selectedDir = await selectDirectory();
 
       if (selectedDir) {
         setSettings((prevSettings) => ({
@@ -195,11 +191,9 @@ const Settings = forwardRef<HTMLDivElement, SettingsProps>(
 
         setIsBackingUp(true);
 
-        const selectedPath = await open({
-          directory: true,
-          multiple: false,
-          title: "Select Backup Destination Folder",
-        });
+        const selectedPath = await selectDirectory(
+          "Select Backup Destination Folder",
+        );
 
         if (!selectedPath) {
           setIsBackingUp(false);

@@ -9,7 +9,7 @@ import {
 
 import { loadSettings } from "../helpers/settingsFile";
 import { useSettings } from "./SettingsContext";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "../lib/native";
 
 import { GamesConfig, OBSSettings, RecordingMethod } from "../types/settings";
 import yodaSound from "../assets/yoda.mp3";

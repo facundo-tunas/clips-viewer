@@ -10,7 +10,7 @@ import {
 import RenameInput from "./RenameInput";
 import VideoComponent from "./Video";
 import styles from "./CurrentVideo.module.css";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "../lib/native";
 import StarButton from "./icons/StarButton";
 import ConfirmDialog from "./ConfirmDialog";
 import { usePopup } from "../contexts/PopupContext";

@@ -1,5 +1,5 @@
 import React, { ReactNode, useEffect } from "react";
-import { listen } from "@tauri-apps/api/event";
+import { listen } from "./lib/native";
 import { usePopup } from "./contexts/PopupContext";
 
 interface PersistentListenerProps {

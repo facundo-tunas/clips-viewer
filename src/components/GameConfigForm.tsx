@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import SettingButton from "./SettingButton";
 import styles from "./Settings.module.css";
 import { Settings } from "../types/settings";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "../lib/native";
 import Dropdown from "./Dropdown";
 
 type GameConfigFormProps = {

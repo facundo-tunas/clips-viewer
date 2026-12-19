@@ -1,21 +1,17 @@
 import {
+  appDataDir,
+  exists,
+  joinPath,
+  mkdir,
   readTextFile,
   writeTextFile,
-  exists,
-  mkdir,
-} from "@tauri-apps/plugin-fs";
-import { documentDir, join } from "@tauri-apps/api/path";
-import { getName } from "@tauri-apps/api/app";
+} from "../lib/native";
 import { RecordingMethod, Settings } from "../types/settings";
 
 export const loadSettings = async (
   setSettings: React.Dispatch<React.SetStateAction<Settings>> | null,
 ) => {
-  const appName = await getName();
-  const settingsPath = await join(
-    await documentDir(),
-    `${appName}/settings.json`,
-  );
+  const settingsPath = joinPath(await appDataDir(), "settings.json");
 
   const settingsExists = await exists(settingsPath);
 
@@ -69,15 +65,13 @@ export const normalizeSettings = (rawSettings: Partial<Settings>): Settings => {
 };
 
 export const saveSettings = async (settings: Settings) => {
-  const appName = await getName();
-  const docsPath = await documentDir();
-  const appDir = await join(docsPath, appName);
-  const settingsPath = await join(appDir, "settings.json");
+  const appDir = await appDataDir();
+  const settingsPath = joinPath(appDir, "settings.json");
 
   try {
     const dirExists = await exists(appDir);
     if (!dirExists) {
-      await mkdir(appDir, { recursive: true });
+      await mkdir(appDir);
     }
 
     await writeTextFile(settingsPath, JSON.stringify(settings));
