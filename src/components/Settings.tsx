@@ -153,6 +153,17 @@ const Settings = forwardRef<HTMLDivElement, SettingsProps>(
       );
     };
 
+    const handleToggleHardwareAcceleration = () => {
+      setSettings((prevSettings) => ({
+        ...prevSettings,
+        hardwareAcceleration: !prevSettings.hardwareAcceleration,
+      }));
+      showPopup(
+        `Hardware acceleration turned ${!settings.hardwareAcceleration ? "on" : "off"}. Restart the app to apply.`,
+        true,
+      );
+    };
+
     const handleToggleRadius = () => {
       setSettings((prevSettings) => ({
         ...prevSettings,
@@ -373,6 +384,16 @@ const Settings = forwardRef<HTMLDivElement, SettingsProps>(
                 <SettingButton
                   text={settings.borderRadiusOff ? "Off" : "On"}
                   func={handleToggleRadius}
+                />
+              </div>
+            </div>
+
+            <div className={styles.settingIndividual}>
+              <div className={styles.subSectionTitle}>
+                <strong>Hardware Acceleration</strong>
+                <SettingButton
+                  text={settings.hardwareAcceleration ? "On" : "Off"}
+                  func={handleToggleHardwareAcceleration}
                 />
               </div>
             </div>

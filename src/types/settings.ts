@@ -49,6 +49,7 @@ export type Settings = {
   recordingSoundEnabled: boolean;
   recordingMethod: RecordingMethod;
   mixAudioTracks: boolean;
+  hardwareAcceleration: boolean;
 };
 
 export type SemanticColor = {

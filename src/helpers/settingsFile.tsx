@@ -103,4 +103,5 @@ export const defaultSettings: Settings = {
   recordingSoundEnabled: true,
   recordingMethod: "obs",
   mixAudioTracks: true,
+  hardwareAcceleration: true,
 };

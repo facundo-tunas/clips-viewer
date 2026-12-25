@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Tray, type IpcMainEvent } from "electron";
+import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { backupFavouriteClips } from "./backup";
@@ -23,6 +24,22 @@ const APP_URL = `${APP_SCHEME}://bundle/index.html`;
 
 app.setName(APP_NAME);
 registerSchemes();
+
+function hardwareAccelerationEnabled(): boolean {
+  try {
+    const settingsPath = path.join(app.getPath("documents"), APP_NAME, "settings.json");
+    const parsed = JSON.parse(fsSync.readFileSync(settingsPath, "utf8")) as {
+      hardwareAcceleration?: unknown;
+    };
+    return parsed.hardwareAcceleration !== false;
+  } catch {
+    return true;
+  }
+}
+
+if (!hardwareAccelerationEnabled()) {
+  app.disableHardwareAcceleration();
+}
 
 if (isLinux) {
   // Use native Wayland when the session is Wayland, X11 otherwise.

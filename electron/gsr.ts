@@ -20,6 +20,7 @@ export interface GsrOptions {
   audioDevices?: string[];
   replaySeconds?: number;
   record?: boolean;
+  mixAudioTracks?: boolean;
 }
 
 interface GsrStatus {
@@ -276,8 +277,12 @@ function buildArgs(
 
   if (codec !== "auto") args.push("-k", codec);
 
-  for (const device of audioDevices) {
-    if (device.trim()) args.push("-a", device.trim());
+  const devices = audioDevices.map((d) => d.trim()).filter(Boolean);
+  if (options.mixAudioTracks ?? true) {
+    // "a|b" makes gpu-screen-recorder merge the sources into one track
+    if (devices.length) args.push("-a", devices.join("|"));
+  } else {
+    for (const device of devices) args.push("-a", device);
   }
 
   args.push(

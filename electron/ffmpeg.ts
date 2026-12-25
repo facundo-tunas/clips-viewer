@@ -61,7 +61,8 @@ async function buildClipArgs(
     }
   }
 
-  args.push("-c", "copy", ...tail);
+  // without -map, ffmpeg keeps only one audio track
+  args.push("-map", "0:v", "-map", "0:a?", "-c", "copy", ...tail);
   return args;
 }
 
